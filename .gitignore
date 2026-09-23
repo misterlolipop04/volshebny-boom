@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# Java
+target/
+*.class
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Локальные настройки
+.env
+
+# Рабочие файлы SQLite
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
