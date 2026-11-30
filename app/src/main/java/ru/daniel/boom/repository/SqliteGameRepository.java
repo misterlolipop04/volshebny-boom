@@ -11,9 +11,9 @@ import java.util.*;
 @Repository
 public class SqliteGameRepository implements GameRepository {
     private final String url;
-    public SqliteGameRepository(@Value("${boom.database.path:./data/boom.db}") String path) {
+    public SqliteGameRepository(@Value("${boom.database.path:auto}") String path) {
         try {
-            var file = Path.of(path).toAbsolutePath().normalize();
+            var file = DatabasePath.resolve(path, Path.of(""));
             Files.createDirectories(file.getParent());
             url = "jdbc:sqlite:" + file;
             try (var stream = Objects.requireNonNull(getClass().getResourceAsStream("/schema.sql"));

@@ -12,7 +12,7 @@ cd volshebny-boom/app
 ./mvnw spring-boot:run
 ```
 
-Откройте http://localhost:8082. SQLite создаётся автоматически в `app/data/boom.db` при запуске из `app`. Сохранённые партии привязаны к браузеру с помощью cookie.
+Откройте http://localhost:8082. SQLite создаётся автоматически в `app/data/boom.db` независимо от рабочей директории внутри проекта. Если осталась база `data/boom.db`, перед запуском выполните `python3 database/unify_database.py` из корня проекта при закрытых приложении и DBeaver. Сохранённые партии привязаны к браузеру с помощью cookie.
 
 Тесты из корня репозитория:
 
