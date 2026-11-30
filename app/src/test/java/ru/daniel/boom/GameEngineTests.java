@@ -42,6 +42,26 @@ class GameEngineTests {
     @Test void equalHealthChoosesClosestRight() {assertEquals(2,GameEngine.extremeHealth(start().players(),1,true).orElseThrow().seat());}
     @Test void rejectsInvalidPlayerCountAndDraw() {assertThrows(IllegalArgumentException.class,()->engine.create(List.of("А","Б"),characters,null));assertThrows(IllegalArgumentException.class,()->engine.apply(start(),action("DRAW",0,0)));}
     @Test void resourcesCanBeSetFromPhysicalCard() {var g=start();var bard=g.players().stream().filter(p->p.character().id().equals("bard")).findFirst().orElseThrow();g=engine.apply(g,action("NOTES",bard.seat(),8)).game();assertEquals(8,g.players().get(bard.seat()).notes());}
+    @Test void bardNotesDeltasAreBounded() {
+        var g=start();
+        int seat=g.players().stream().filter(p->p.character().id().equals("bard")).findFirst().orElseThrow().seat();
+        assertEquals(0,g.players().get(seat).notes());
+        g=engine.apply(g,action("NOTES",seat,8)).game();
+        g=engine.apply(g,action("NOTES_DELTA",seat,-5)).game();
+        assertEquals(3,g.players().get(seat).notes());
+        g=engine.apply(g,action("NOTES_DELTA",seat,-8)).game();
+        assertEquals(0,g.players().get(seat).notes());
+        g=engine.apply(g,action("NOTES_DELTA",seat,-1)).game();
+        assertEquals(0,g.players().get(seat).notes());
+        g=engine.apply(g,action("NOTES_DELTA",seat,1)).game();
+        assertEquals(1,g.players().get(seat).notes());
+        g=engine.apply(g,action("NOTES",seat,8)).game();
+        g=engine.apply(g,action("NOTES_DELTA",seat,1)).game();
+        assertEquals(8,g.players().get(seat).notes());
+        var state=g;
+        int other=state.players().stream().filter(p->p.seat()!=seat).findFirst().orElseThrow().seat();
+        assertThrows(IllegalArgumentException.class,()->engine.apply(state,action("NOTES_DELTA",other,1)));
+    }
     @Test void healthCannotExceedTwenty() {
         var g=engine.apply(start(),action("HEALTH",0,100)).game();
         assertEquals(20,g.players().getFirst().health());
@@ -59,7 +79,7 @@ class GameEngineTests {
     private GameState roninGame(int... health) {
         var players=new ArrayList<Player>();
         for(int i=0;i<health.length;i++) players.add(new Player(i,"Игрок "+i,
-            i==1?new GameCharacter("ronin","Ронин","#fff"):new GameCharacter("other"+i,"Другой","#aaa"),health[i],null,null));
+            i==1?new GameCharacter("ronin","Ронин","#fff"):new GameCharacter("other"+i,"Другой","#aaa"),health[i],null));
         return new GameState("test","","",3,1,-1,false,players);
     }
     @Test void roninChoosesClosestRightEvenWhenDirectionIsReversed() {

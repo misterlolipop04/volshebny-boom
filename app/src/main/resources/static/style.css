@@ -91,3 +91,21 @@ small{font-size:.94rem}
   .player-grid .resource label{display:flex;align-items:center;gap:10px}
   .player-grid .resource select{flex:1;width:auto;padding:5px 9px}
 }
+
+/* Счётчик Барда */
+.notes-resource{border-top:1px solid var(--line);padding-top:8px;color:var(--accent)}
+.notes-heading{display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:1rem;gap:6px}
+.notes-heading strong{font-variant-numeric:tabular-nums;font-size:1.15rem}
+.notes-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
+.notes-controls button{min-width:0;padding:6px 0;font-weight:600;min-height:40px}
+
+/* Equal heights across rows, with common controls aligned at the bottom. */
+.player-grid{grid-auto-rows:1fr}
+.player-grid .player{display:flex;flex-direction:column}
+.player-bottom{margin-top:auto;min-width:0}
+.player-bottom .notes-resource{margin-top:12px}
+
+/* Visually separate Bard notes from the shared player controls. */
+.player-bottom .notes-resource{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px;padding-top:7px}
+.notes-controls button{min-height:36px;font-size:.9rem;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 7%,#27242e)}
+.notes-controls button:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 20%,#27242e)}

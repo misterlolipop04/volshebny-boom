@@ -6,8 +6,8 @@ import java.util.Optional;
 
 public interface GameRepository {
     List<GameCharacter> characters();
-    List<GameState> findAll();
-    Optional<GameState> find(String id);
-    void save(GameState game);
-    void delete(String id);
+    List<GameState> findAll(String ownerHash);
+    Optional<GameState> find(String id, String ownerHash);
+    void save(GameState game, String ownerHash);
+    void delete(String id, String ownerHash);
 }

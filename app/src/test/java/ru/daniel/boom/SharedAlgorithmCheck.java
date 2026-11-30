@@ -32,7 +32,7 @@ public final class SharedAlgorithmCheck {
         var players = new ArrayList<Player>();
         for (int i = 0; i < health.length; i++) {
             var character = new GameCharacter(operation.equals("RONIN") && i == seat ? "ronin" : "other" + i, "Player " + i, "#aaa");
-            players.add(new Player(i, "Player " + i, character, health[i], null, null));
+            players.add(new Player(i, "Player " + i, character, health[i], null));
         }
         int fate = operation.equals("FATE") ? a : 3;
         var state = new GameState("test", "", "", fate, seat, -1, false, players);

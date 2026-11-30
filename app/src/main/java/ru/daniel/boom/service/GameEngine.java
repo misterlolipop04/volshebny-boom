@@ -1,6 +1,7 @@
 package ru.daniel.boom.service;
 
 import ru.daniel.boom.model.*;
+import ru.daniel.boom.service.boom.*;
 import java.time.Instant;
 import java.util.*;
 
@@ -8,6 +9,8 @@ import java.util.*;
 public final class GameEngine {
     private final CharacterAssigner assigner;
     private final Random random;
+    private final BoomEffect standardBoom = new StandardBoomEffect();
+    private final BoomEffect roninBoom = new RoninBoomEffect();
     public GameEngine(CharacterAssigner assigner, Random random) {
         this.assigner = assigner; this.random = random;
     }
@@ -21,8 +24,8 @@ public final class GameEngine {
             if (name == null || name.isBlank() || name.strip().length() > 40)
                 throw new IllegalArgumentException("Имя игрока: от 1 до 40 символов.");
             var character = selected.get(i);
-            // Число копий навыка и начальные ноты задаются по физической карте.
-            players.add(new Player(i, name.strip(), character, 20, null, null));
+            // Начальное число нот можно выставить по физической карте.
+            players.add(new Player(i, name.strip(), character, 20, character.id().equals("bard") ? 0 : null));
         }
         int first = firstSeat == null ? random.nextInt(players.size()) : firstSeat;
         if (first < 0 || first >= players.size()) throw new IllegalArgumentException("Некорректный первый игрок.");
@@ -56,32 +59,20 @@ public final class GameEngine {
             case "SET_FATE" -> fate = number(action.amount(), 1, 3);
             case "BOOM" -> {
                 var p = livingPlayer(players, action.seat());
-                int healing = action.amount() == null ? 1 : number(action.amount(), 0, 20);
-                if (p.character().id().equals("ronin")) {
-                    // Выбор цели не зависит от направления хода; сам Ронин исключён.
-                    int damage = action.damage() == null ? 5 : number(action.damage(), 0, 20);
-                    var target = extremeHealth(players, p.seat(), true);
-                    players.set(p.seat(), p.withHealth(changeHealth(p.health(), healing)));
-                    target.ifPresent(other -> players.set(other.seat(), other.withHealth(changeHealth(other.health(), -damage))));
-                    notice = "БУМ Ронина! " + target.map(other -> other.name() + ": −" + damage + " здоровья. ").orElse("")
-                        + "Возьмите 4 карты из стопки без урона. Счётчик судьбы не изменён.";
-                } else {
-                    int damage = action.damage() == null ? 2 : number(action.damage(), 0, 20);
-                    for (int i=0; i<players.size(); i++) {
-                        var other = players.get(i);
-                        if (other.alive()) players.set(i, other.withHealth(changeHealth(other.health(), i == p.seat() ? healing : -damage)));
-                    }
-                    notice = "БУМ! Возьмите 7 карт из стопки без урона. Счётчик судьбы не изменён.";
-                }
-            }
-            case "SKILLS" -> {
-                var p = player(players, action.seat());
-                players.set(p.seat(), p.withSkills(number(action.amount(), 0, 3)));
+                BoomEffect effect = p.character().id().equals("ronin") ? roninBoom : standardBoom;
+                notice = effect.apply(players, p, action.amount(), action.damage());
             }
             case "NOTES" -> {
                 var p = player(players, action.seat());
                 if (!p.character().id().equals("bard")) throw new IllegalArgumentException("Ноты есть только у Барда.");
                 players.set(p.seat(), p.withNotes(number(action.amount(), 0, 8)));
+            }
+            case "NOTES_DELTA" -> {
+                var p = player(players, action.seat());
+                if (!p.character().id().equals("bard")) throw new IllegalArgumentException("Ноты есть только у Барда.");
+                int delta = number(action.amount(), -8, 8);
+                int value = p.notes() == null ? 0 : p.notes();
+                players.set(p.seat(), p.withNotes(Math.max(0, Math.min(8, value + delta))));
             }
             case "NEXT" -> current = nextAlive(players, current, direction);
             case "REVERSE" -> direction = -direction;
