@@ -2,13 +2,27 @@
 import random
 
 
-def assign_characters(available, count, rng=None):
-    """Случайная выборка без повторения позиций исходного списка."""
+def assign_characters(available, count, rng=None, character_ids=None):
+    """Назначает выбранные идентификаторы; None означает случайный выбор."""
     if not 3 <= count <= 8 or count > len(available):
         raise ValueError('Количество игроков должно быть от 3 до 8.')
-    shuffled = list(available)
+    if character_ids is not None and len(character_ids) != count:
+        raise ValueError('Количество выбранных персонажей не совпадает с количеством игроков.')
+    remaining = dict.fromkeys(available)
+    if len(remaining) < count:
+        raise ValueError('Недостаточно уникальных персонажей.')
+    selected = [None] * count
+    for i, character in enumerate(character_ids if character_ids is not None else selected):
+        if character is None:
+            continue
+        if character not in remaining:
+            raise ValueError('Неизвестный или повторно выбранный персонаж.')
+        del remaining[character]
+        selected[i] = character
+    shuffled = list(remaining)
     (rng if rng is not None else random).shuffle(shuffled)
-    return shuffled[:count]
+    candidates = iter(shuffled)
+    return [next(candidates) if character is None else character for character in selected]
 
 
 def change_health(health, delta):

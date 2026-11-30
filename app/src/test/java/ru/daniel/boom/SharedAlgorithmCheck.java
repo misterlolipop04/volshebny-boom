@@ -71,13 +71,29 @@ public final class SharedAlgorithmCheck {
                 if (selected.size() != count || new HashSet<>(selected).size() != count ||
                     !available.containsAll(selected) || !available.equals(original))
                     throw new AssertionError("Invalid character assignment");
+                var choices = new ArrayList<String>(Collections.nCopies(count, null));
+                choices.set(1, "c4"); choices.set(count - 1, "c7");
+                var mixed = assigner.assign(available, count, new Random(seed), choices);
+                if (!mixed.get(1).id().equals("c4") || !mixed.getLast().id().equals("c7") ||
+                    mixed.size() != count || new HashSet<>(mixed).size() != count ||
+                    !available.containsAll(mixed) || !available.equals(original))
+                    throw new AssertionError("Invalid mixed character assignment");
             }
+        }
+        var fixed = assigner.assign(available, 3, new Random(1), List.of("c4", "c2", "c7"));
+        if (!fixed.stream().map(GameCharacter::id).toList().equals(List.of("c4", "c2", "c7")))
+            throw new AssertionError("Fixed choices changed");
+        for (var choices : List.of(Arrays.asList("c1", "c1", null), Arrays.asList("unknown", null, null), List.of("c1"), List.of("c1", "c2", "c3", "c4"))) {
+            try {
+                assigner.assign(available, 3, new Random(1), choices);
+                throw new AssertionError("Invalid choices accepted");
+            } catch (IllegalArgumentException expected) { }
         }
     }
 
     public static void main(String[] args) throws Exception {
         int passed = verify(Path.of(args[0]));
         verifyAssignment();
-        System.out.println("Passed: " + passed + " shared scenarios; 120 assignment checks.");
+        System.out.println("Passed: " + passed + " shared scenarios; 240 random/mixed assignment checks; fixed and invalid choices checked.");
     }
 }

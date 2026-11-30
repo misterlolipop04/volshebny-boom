@@ -15,6 +15,13 @@ class GameEngineTests {
         var g=start(); assertEquals(3,g.players().stream().map(p->p.character().id()).distinct().count());
         assertTrue(g.players().stream().allMatch(p->p.health()==20)); assertEquals(1,g.fate());
     }
+    @Test void createsPartyWithManualAndRandomCharacters() {
+        var g=engine.create(List.of("А","Б","В"),characters,1,Arrays.asList("bard",null,"mage"));
+        assertEquals(List.of("bard","cat","mage"),g.players().stream().map(p->p.character().id()).toList());
+        assertEquals(0,g.players().getFirst().notes());
+        assertEquals(1,g.currentSeat());
+        assertThrows(IllegalArgumentException.class,()->engine.create(List.of("А","Б","В"),characters,0,Arrays.asList("bard","bard",null)));
+    }
     @Test void drawFourAdvancesFateOnlyOnce() {
         var r=engine.apply(start(),action("DRAW",0,4)); assertEquals(16,r.game().players().getFirst().health()); assertEquals(2,r.game().fate());
     }

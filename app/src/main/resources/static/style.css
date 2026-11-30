@@ -109,3 +109,9 @@ small{font-size:.94rem}
 .player-bottom .notes-resource{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px;padding-top:7px}
 .notes-controls button{min-height:36px;font-size:.9rem;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 7%,#27242e)}
 .notes-controls button:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 20%,#27242e)}
+
+/* Character selection on the new-party screen. */
+.setup-player{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+#setup #names{margin-bottom:16px}
+#setup>p{margin-top:12px}
+@media(max-width:530px){.setup-player{grid-template-columns:1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line);margin:0}}

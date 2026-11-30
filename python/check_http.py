@@ -35,11 +35,17 @@ def check(base):
         assert initial == []
         assert request(b, base, '/games')[0] == []
         print('PASS: independent cookies and empty lists')
-        game_a, _ = request(a, base, '/games', 'POST', {'names': ['Test A1', 'Test A2', 'Test A3'], 'firstSeat': 0}, 201)
+        names = ['Test A1', 'Test A2', 'Test A3']
+        for choices in (['bard', 'bard', None], ['unknown', None, None], ['bard']):
+            request(a, base, '/games', 'POST', {'names': names, 'characterIds': choices}, 400)
+        assert request(a, base, '/games')[0] == []
+        game_a, _ = request(a, base, '/games', 'POST', {'names': names, 'firstSeat': 0, 'characterIds': ['bard', None, 'ronin']}, 201)
         game_b, _ = request(b, base, '/games', 'POST', {'names': ['Test B1', 'Test B2', 'Test B3'], 'firstSeat': 0}, 201)
         path_a = '/games/' + game_a['id']
         path_b = '/games/' + game_b['id']
         assert len({p['character']['id'] for p in game_a['players']}) == 3
+        assert game_a['players'][0]['character']['id'] == 'bard'
+        assert game_a['players'][2]['character']['id'] == 'ronin'
         assert all(p['health'] == 20 and 'skills' not in p for p in game_a['players'])
         assert 'ownerHash' not in game_a and 'owner_hash' not in game_a
         assert [g['id'] for g in request(a, base, '/games')[0]] == [game_a['id']]

@@ -15,9 +15,12 @@ public final class GameEngine {
         this.assigner = assigner; this.random = random;
     }
     public GameState create(List<String> names, List<GameCharacter> characters, Integer firstSeat) {
+        return create(names, characters, firstSeat, null);
+    }
+    public GameState create(List<String> names, List<GameCharacter> characters, Integer firstSeat, List<String> characterIds) {
         if (names == null || names.size() < 3 || names.size() > 8)
             throw new IllegalArgumentException("Количество игроков должно быть от 3 до 8.");
-        var selected = assigner.assign(characters, names.size(), random);
+        var selected = assigner.assign(characters, names.size(), random, characterIds);
         var players = new ArrayList<Player>();
         for (int i=0; i<names.size(); i++) {
             String name = names.get(i);

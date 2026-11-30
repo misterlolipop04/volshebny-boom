@@ -46,6 +46,24 @@ class AlgorithmsTests(unittest.TestCase):
                 self.assertTrue(set(selected).issubset(available))
                 self.assertEqual(list(range(10)), available)
 
+    def test_mixed_assignment(self):
+        available = list(range(10))
+        for count in range(3, 9):
+            for seed in range(20):
+                choices = [None] * count
+                choices[1], choices[-1] = 4, 7
+                selected = assign_characters(available, count, random.Random(seed), choices)
+                self.assertEqual((4, 7), (selected[1], selected[-1]))
+                self.assertEqual(count, len(set(selected)))
+                self.assertTrue(set(selected).issubset(available))
+                self.assertEqual(list(range(10)), available)
+        self.assertEqual([4, 2, 7], assign_characters(available, 3, character_ids=[4, 2, 7]))
+
+    def test_invalid_choices(self):
+        for choices in ([1, 1, None], [100, None, None], [1, None], [None] * 4):
+            with self.assertRaises(ValueError):
+                assign_characters(list(range(10)), 3, character_ids=choices)
+
     def test_invalid_count(self):
         for count in (0, 2, 9):
             with self.assertRaises(ValueError):
